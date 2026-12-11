@@ -1,0 +1,20 @@
+[
+  {
+    "provider_sample": "Insurer A (sample)",
+    "cover_type": "Third party",
+    "indicative_premium_ghs": 420,
+    "note": "Not a quote — contact licensed broker."
+  },
+  {
+    "provider_sample": "Insurer B (sample)",
+    "cover_type": "Third party",
+    "indicative_premium_ghs": 395,
+    "note": "Not a quote — contact licensed broker."
+  },
+  {
+    "provider_sample": "Insurer C (sample)",
+    "cover_type": "Comprehensive (sample)",
+    "indicative_premium_ghs": 1200,
+    "note": "Higher cover; verify exclusions."
+  }
+]

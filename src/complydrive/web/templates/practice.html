@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=8" />
+</head>
+<body>
+  <main class="app-shell page-narrow">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <strong>ComplyDrive</strong>
+          <span>Practice</span>
+        </div>
+      </div>
+      <a class="btn btn-soft btn-sm" href="/schools">Schools</a>
+    </header>
+    <p class="page-kicker">Before the lesson</p>
+    <h1>Practice before the lesson</h1>
+    <p class="lead">These questions were written for this app. They are not the official Highway Code. Confirm rules with DVLA and NRSA.</p>
+    <div class="surface quiz-card">
+      <div class="form-grid">
+        <div class="field">
+          <label for="learnerName">Your name</label>
+          <input id="learnerName" value="Learner" />
+        </div>
+      </div>
+      <form id="quiz"></form>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="btnGrade" type="button">Mark this practice</button>
+      </div>
+      <pre id="result"></pre>
+    </div>
+  </main>
+  <script id="bank" type="application/json">{{ questions | tojson }}</script>
+  <script>
+    const bank = JSON.parse(document.querySelector("#bank").textContent);
+    const form = document.querySelector("#quiz");
+    bank.forEach((item) => {
+      const block = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      legend.textContent = item.prompt;
+      block.appendChild(legend);
+      item.choices.forEach((choice, index) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = item.id;
+        input.value = String(index);
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(" " + choice));
+        block.appendChild(label);
+      });
+      form.appendChild(block);
+    });
+    document.querySelector("#btnGrade").addEventListener("click", async () => {
+      const responses = bank.map((item) => {
+        const chosen = form.querySelector(`input[name="${item.id}"]:checked`);
+        return { id: item.id, choice: chosen ? Number(chosen.value) : -1 };
+      });
+      const res = await fetch("/api/public/practice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          learner_name: document.querySelector("#learnerName").value,
+          school_id: "public",
+          responses,
+        }),
+      });
+      const payload = await res.json();
+      const mastery = payload.mastery || {};
+      document.querySelector("#result").textContent = res.ok
+        ? `${payload.correct} of ${payload.answered} correct. ${mastery.reason || ""} Weakest: ${(mastery.weakest || []).join(", ")}`
+        : payload.detail || "Could not mark the practice";
+    });
+  </script>
+</body>
+</html>

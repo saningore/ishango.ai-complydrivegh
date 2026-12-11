@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151c" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=8" />
+</head>
+<body class="auth-body">
+  <aside class="auth-aside">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-copy">
+        <strong>ComplyDrive</strong>
+        <span>Ghana driving schools</span>
+      </div>
+    </div>
+    <h2>Know which cars may leave this morning.</h2>
+    <ul>
+      <li>Hold a car or instructor when a licence, roadworthy, or insurance is overdue.</li>
+      <li>Send the morning update by email, WhatsApp, and SMS.</li>
+      <li>Quote official steps only from a reviewed government extract.</li>
+    </ul>
+  </aside>
+  <main class="auth-shell">
+    <div class="auth-brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <h1>ComplyDrive</h1>
+      <p>Sign in to manage compliance for your driving school.</p>
+    </div>
+    <form class="auth-form" id="loginForm">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required placeholder="you@school.com" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit">Sign in</button>
+      <p class="auth-hint" id="authHint">Demo sign-in: admin@complydrive.local · ChangeMe123!</p>
+    </form>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/js/auth.js"></script>
+  <script>
+    window.ComplyAuth.bindLogin();
+  </script>
+</body>
+</html>

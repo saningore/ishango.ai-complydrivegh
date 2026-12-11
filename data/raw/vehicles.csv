@@ -1,0 +1,4 @@
+vehicle_id,plate_number,vehicle_type,roadworthy_expiry,insurance_expiry
+veh001,GR-1234-20,Sedan,2026-07-01,2026-11-05
+veh002,GR-5678-21,SUV,2026-12-15,2026-12-20
+veh003,GR-9012-19,Sedan,2025-11-01,2026-10-01

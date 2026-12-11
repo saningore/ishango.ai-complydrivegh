@@ -1,0 +1,24 @@
+# Render Free web service. Database is Supabase (set COMPLYDRIVE_DATABASE_URL in the dashboard).
+services:
+  - type: web
+    name: complydrive
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: COMPLYDRIVE_ENV
+        value: production
+      - key: COMPLYDRIVE_AUTH_DISABLED
+        value: "0"
+      - key: COMPLYDRIVE_SEED_DEMO
+        value: "0"
+      - key: COMPLYDRIVE_GRADIO
+        value: "0"
+      - key: COMPLYDRIVE_COOKIE_SECURE
+        value: "1"
+      - key: COMPLYDRIVE_SUPER_EMAIL
+        value: admin@complydrive.local
+      - key: COMPLYDRIVE_DATABASE_URL
+        sync: false
+      - key: COMPLYDRIVE_SUPER_PASSWORD
+        sync: false

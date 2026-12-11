@@ -1,0 +1,52 @@
+[
+  {
+    "doc_type": "LICENCE",
+    "title": "Ghana driving licence renewal (sample)",
+    "steps": [
+      "Book an appointment or visit a DVLA office with required documents",
+      "Complete medical examination if your licence class requires it",
+      "Pay applicable DVLA fees (verify current schedule at office)",
+      "Collect renewed licence when notified"
+    ],
+    "required_documents": [
+      "National ID or passport",
+      "Current or expired licence",
+      "Medical report (if applicable)"
+    ],
+    "source_url": "https://dvla.gov.gh/",
+    "last_reviewed": "2026-01-15"
+  },
+  {
+    "doc_type": "ROADWORTHY",
+    "title": "Vehicle roadworthy certificate (sample)",
+    "steps": [
+      "Present vehicle at an approved inspection centre",
+      "Pass safety inspection (lights, brakes, tyres, emissions where applicable)",
+      "Pay roadworthy fees and receive certificate",
+      "Update school fleet register with new expiry date"
+    ],
+    "required_documents": [
+      "Vehicle registration documents",
+      "Previous roadworthy certificate if available"
+    ],
+    "source_url": "https://dvla.gov.gh/",
+    "last_reviewed": "2026-01-15"
+  },
+  {
+    "doc_type": "INSURANCE",
+    "title": "Motor insurance renewal (sample)",
+    "steps": [
+      "Contact a licensed insurer or broker before policy expiry",
+      "Confirm cover type (third party vs comprehensive)",
+      "Pay premium via approved channel",
+      "Receive policy certificate and update fleet records"
+    ],
+    "required_documents": [
+      "Vehicle registration",
+      "Driver details",
+      "Previous policy (if renewing)"
+    ],
+    "source_url": "https://www.nicgh.org/",
+    "last_reviewed": "2026-01-15"
+  }
+]

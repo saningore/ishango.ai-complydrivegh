@@ -1,0 +1,23 @@
+[
+  {
+    "doc_type": "LICENCE",
+    "label": "Class B licence renewal (sample)",
+    "amount_ghs_min": 150,
+    "amount_ghs_max": 280,
+    "note": "Indicative range only — confirm at DVLA."
+  },
+  {
+    "doc_type": "ROADWORTHY",
+    "label": "Roadworthy inspection (sample)",
+    "amount_ghs_min": 80,
+    "amount_ghs_max": 200,
+    "note": "Varies by centre and vehicle class."
+  },
+  {
+    "doc_type": "INSURANCE",
+    "label": "Third-party annual premium (sample)",
+    "amount_ghs_min": 350,
+    "amount_ghs_max": 900,
+    "note": "Depends on vehicle value and insurer."
+  }
+]

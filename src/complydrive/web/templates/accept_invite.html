@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151c" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=8" />
+</head>
+<body class="auth-body">
+  <div class="loading-bar" id="loadingBar"></div>
+  <main class="auth-shell">
+    <div class="auth-brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <h1>Join your school</h1>
+      <p>Create your password to activate the invite.</p>
+    </div>
+    <form class="auth-form" id="inviteForm">
+      <input type="hidden" id="token" value="{{ token }}" />
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <input id="fullName" type="text" autocomplete="name" required placeholder="Ama Mensah" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit">Activate account</button>
+    </form>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/js/auth.js"></script>
+  <script>
+    window.ComplyAuth.bindAcceptInvite();
+  </script>
+</body>
+</html>

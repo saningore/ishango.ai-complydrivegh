@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151c" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=8" />
+</head>
+<body>
+  <div class="loading-bar" id="loadingBar"></div>
+  <div class="app-shell admin-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <strong>ComplyDrive</strong>
+          <span>Platform admin</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-soft" href="/models">Model lab</a>
+        <a class="btn btn-soft" href="/">Open school app</a>
+        <button class="btn btn-soft" id="btnLogout" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <section class="hero admin-hero" aria-label="Platform overview">
+      <div class="hero-grid">
+        <div>
+          <h1>Schools on the platform</h1>
+          <p id="adminSub">Provision tenants, set plans, and invite org admins.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" id="btnNewSchool" type="button">New school</button>
+          </div>
+        </div>
+        <div class="admin-user">
+          <div class="k">Signed in</div>
+          <div class="v">{{ user_name }}</div>
+          <div class="s">{{ user_email }}</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="surface" style="margin-top:1.2rem">
+      <ul class="list" id="schoolList"></ul>
+    </div>
+
+    <div class="section-head" style="margin-top:1.6rem">
+      <div>
+        <h2>Demo accounts</h2>
+        <p>Seeded MST and peer-school logins for walkthroughs.</p>
+      </div>
+    </div>
+    <div class="surface">
+      <ul class="list" id="demoAccountList"></ul>
+    </div>
+  </div>
+
+  <aside class="drawer" id="schoolDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">New school</h2>
+        <button class="btn btn-soft" type="button" data-close-drawer>Close</button>
+      </div>
+      <form class="form-grid" id="schoolForm">
+        <div class="field full" id="fieldSchoolId">
+          <label for="schoolId">School ID</label>
+          <input id="schoolId" required pattern="[a-z0-9\-]+" placeholder="accra-drive-01" />
+        </div>
+        <div class="field full">
+          <label for="schoolName">Display name</label>
+          <input id="schoolName" required placeholder="Accra Drive Academy" />
+        </div>
+        <div class="field">
+          <label for="schoolPlan">Plan</label>
+          <select id="schoolPlan">
+            <option value="starter">Starter</option>
+            <option value="growth">Growth</option>
+            <option value="fleet">Fleet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="schoolStatus">Subscription</label>
+          <select id="schoolStatus">
+            <option value="trialing">Trialing</option>
+            <option value="active">Active</option>
+            <option value="pending_payment">Pending payment</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="schoolActive">Active</label>
+          <select id="schoolActive">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+      </form>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="btnSaveSchool" type="button">Save school</button>
+      </div>
+      <div class="drawer-section" id="inviteAdminBlock" hidden>
+        <h3>Invite org admin</h3>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="inviteEmail">Email</label>
+            <input id="inviteEmail" type="email" placeholder="admin@school.com" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-soft" id="btnInviteAdmin" type="button">Send invite link</button>
+        </div>
+        <p class="invite-result" id="inviteResult" hidden></p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

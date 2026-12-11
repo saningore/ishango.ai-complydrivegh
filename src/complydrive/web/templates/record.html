@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=8" />
+</head>
+<body>
+  <main class="app-shell page-narrow">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <strong>ComplyDrive</strong>
+          <span>Training record</span>
+        </div>
+      </div>
+      <a class="btn btn-soft btn-sm" href="/practice">Practice</a>
+    </header>
+    <div class="surface trust-note">
+      {% if record %}
+        <p class="page-kicker">Completed class</p>
+        <h1>Training record {{ record.code }}</h1>
+        <p>{{ record.school }}</p>
+        <p>{{ record.attendee }} attended {{ record.programme }} on {{ record.held_on }}.</p>
+        <p class="lead">{{ record.disclaimer }}</p>
+      {% else %}
+        <p class="page-kicker">Not found</p>
+        <h1>No record for {{ code }}</h1>
+        <p class="lead">The code has to match a completed class. A booking that has not been marked attended has no record.</p>
+      {% endif %}
+      <p><a class="back-link" href="/schools">Find a school</a></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151c" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=8" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <strong>ComplyDrive</strong>
+          <span>Yard gate</span>
+        </div>
+      </div>
+      <a class="btn btn-soft btn-sm" href="/">Office</a>
+    </header>
+    <section class="hero" aria-label="Gate decision">
+      <p class="eyebrow">Before the car moves</p>
+      <h1>May this car leave?</h1>
+      <p id="gateSummary">Loading the yard.</p>
+    </section>
+    <div class="surface" style="margin-top:1rem">
+      <ul class="list" id="gateList"></ul>
+    </div>
+    <div class="section-head">
+      <div>
+        <h2>Checks on the phone</h2>
+        <p>Items the gate phone still needs to confirm.</p>
+      </div>
+    </div>
+    <div class="surface">
+      <ul class="list" id="checkList"></ul>
+    </div>
+  </main>
+  <script>
+    const list = document.querySelector("#gateList");
+    const checks = document.querySelector("#checkList");
+
+    function row(title, detail, badgeText, ok) {
+      const li = document.createElement("li");
+      li.className = "list-item";
+      const copy = document.createElement("div");
+      const heading = document.createElement("div");
+      heading.className = "item-title";
+      heading.textContent = title;
+      const sub = document.createElement("div");
+      sub.className = "item-sub";
+      sub.textContent = detail;
+      copy.append(heading, sub);
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ok ? "badge-ok" : "badge-overdue");
+      badge.textContent = badgeText;
+      li.append(copy, badge);
+      return li;
+    }
+
+    fetch("/compliance/yard", { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then((res) => {
+        if (res.status === 401 || res.status === 303) window.location.href = "/login";
+        return res.json();
+      })
+      .then((yard) => {
+        document.querySelector("#gateSummary").textContent =
+          yard.vehicles_ready + " may leave. " + yard.vehicles_held + " held.";
+        list.replaceChildren();
+        (yard.vehicles || []).forEach((item) => {
+          const reasons = [...item.blocks, ...item.warnings].join(" · ");
+          const li = row(
+            item.plate_number,
+            reasons || (item.may_leave ? "Clear to leave" : "Held in the yard"),
+            item.may_leave ? "LEAVE" : "HOLD",
+            item.may_leave
+          );
+          list.appendChild(li);
+        });
+        (yard.instructors || []).filter((item) => !item.may_teach).forEach((item) => {
+          const li = row(item.full_name, item.blocks.join(" · ") || "Held", "HOLD", false);
+          if (item.phone) {
+            const link = document.createElement("a");
+            link.href = "https://wa.me/" + item.phone.replace(/\D/g, "");
+            link.textContent = "WhatsApp";
+            li.querySelector(".item-sub").append(document.createTextNode(" · "), link);
+          }
+          list.appendChild(li);
+        });
+        checks.replaceChildren();
+        const visible = (yard.checks || []).filter((item) => item.show);
+        if (!visible.length) {
+          const li = document.createElement("li");
+          li.className = "empty";
+          li.textContent = "No extra phone checks right now.";
+          checks.appendChild(li);
+          return;
+        }
+        visible.forEach((item) => {
+          checks.appendChild(row(item.code, item.why, "CHECK", false));
+        });
+      })
+      .catch(() => {
+        document.querySelector("#gateSummary").textContent = "The yard did not load. Sign in and try again.";
+      });
+  </script>
+</body>
+</html>

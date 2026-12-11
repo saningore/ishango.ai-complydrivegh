@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#12151c" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=8" />
+</head>
+<body>
+  <main class="app-shell page-narrow">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <strong>ComplyDrive</strong>
+          <span>Find a school</span>
+        </div>
+      </div>
+      <a class="btn btn-soft btn-sm" href="/practice">Practice</a>
+    </header>
+    <p class="page-kicker">Public list</p>
+    <h1>Schools that asked to be listed</h1>
+    <p class="lead">A school appears here after it adds a town and turns listing on. Learners pay the school, not this page.</p>
+    <div class="surface">
+      <ul class="list">
+        {% for school in schools %}
+          <li class="list-item">
+            <div>
+              <div class="item-title">{{ school.name }}</div>
+              <div class="item-sub">
+                {% if school.town %}{{ school.town }}{% endif %}
+                {% if school.momo_number %} · MoMo {{ school.momo_number }}{% endif %}
+                {% if school.whatsapp_link %}
+                  · <a href="{{ school.whatsapp_link }}">WhatsApp this school</a>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+        {% else %}
+          <li class="empty">No school is listed yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </main>
+</body>
+</html>

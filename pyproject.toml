@@ -1,0 +1,69 @@
+[project]
+name = "complydrive-gh"
+version = "0.5.0"
+description = "Transport compliance assistant for Ghana driving schools"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "gradio>=5.0.0",
+    "pandas>=2.2.0",
+    "pydantic>=2.0.0",
+    "scikit-learn>=1.5.0",
+    "joblib>=1.4.0",
+    "httpx>=0.28.0",
+    "sqlalchemy>=2.0.0",
+    "psycopg[binary]>=3.2.0",
+    "jinja2>=3.1.0",
+    "openpyxl>=3.1.0",
+    "python-multipart>=0.0.18",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+]
+agent = [
+    "langgraph>=0.5.0",
+    "langchain-core>=0.3.0",
+    "langchain-google-genai>=2.0.0",
+]
+de = [
+    "dagster>=1.9.0",
+]
+mlops = [
+    "mlflow>=2.16.0",
+]
+orchestration = [
+    "prefect>=3.1",
+]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+complydrive = [
+    "web/templates/*.html",
+    "web/static/css/*.css",
+    "web/static/js/*.js",
+    "web/static/*.webmanifest",
+    "web/static/sw.js",
+    "web/static/icons/*.png",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-vv"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]

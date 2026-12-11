@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151c" />
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=9" />
+</head>
+<body>
+  <div class="app-shell lab-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <strong>ComplyDrive</strong>
+          <span>Model lab</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-soft" href="/admin">Admin</a>
+        <a class="btn btn-soft" href="/">School app</a>
+      </div>
+    </header>
+
+    <section class="hero lab-hero" aria-label="Model lab">
+      <div class="hero-grid">
+        <div>
+          <h1>A perfect score<br>stays in the lab.</h1>
+          <p>
+            Late-renewal candidates are compared on a time split, judged by who we can actually remind,
+            and kept off the calendar until real outcomes earn the gate.
+          </p>
+        </div>
+        <div class="admin-user">
+          <div class="k">Signed in</div>
+          <div class="v">{{ user_name }}</div>
+          <div class="s">{{ user_email }}</div>
+        </div>
+      </div>
+    </section>
+
+    {% if report %}
+    <section class="lab-stats" aria-label="Lab summary">
+      <article class="stat">
+        <div class="k">Split</div>
+        <div class="v">Time</div>
+        <div class="lab-sub">{{ report.n_train }} train / {{ report.n_test }} test</div>
+      </article>
+      <article class="stat overdue">
+        <div class="k">Production gate</div>
+        <div class="v">Closed</div>
+        <div class="lab-sub">{{ gate.labeled_decisions }} / {{ gate.minimum_labeled_decisions }} snapshots</div>
+      </article>
+      <article class="stat due">
+        <div class="k">Outreach today</div>
+        <div class="v">Calendar</div>
+        <div class="lab-sub">30 / 14 / 7 days</div>
+      </article>
+      <article class="stat ok">
+        <div class="k">Registry alias</div>
+        <div class="v">research</div>
+        <div class="lab-sub">No production alias</div>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2>Decision-time comparison</h2>
+        <p>{{ report.decision_time.reason }}</p>
+      </div>
+    </div>
+    <div class="lab-charts">
+      <article class="surface lab-chart">
+        <h3>PR-AUC</h3>
+        <p class="lab-caption">Higher is better. The grey bar is a prior-late rule, not a fitted model.</p>
+        {% for run in report.decision_time.runs %}
+        <div class="lab-row {% if run.selected %}is-selected{% endif %}">
+          <span class="lab-name">{{ run.label }}{% if run.selected %} (selected){% endif %}</span>
+          <div class="lab-track" role="presentation">
+            <div class="lab-fill" style="width: {{ run.bars.pr_auc }}%; background: {{ run.color }}"></div>
+          </div>
+          <span class="lab-num">{{ "—" if run.pr_auc is none else "%.2f"|format(run.pr_auc) }}</span>
+        </div>
+        {% endfor %}
+      </article>
+      <article class="surface lab-chart">
+        <h3>Recall at a 30% contact budget</h3>
+        <p class="lab-caption">Share of late renewals caught if staff can contact the top 30% of scores.</p>
+        {% for run in report.decision_time.runs %}
+        <div class="lab-row {% if run.selected %}is-selected{% endif %}">
+          <span class="lab-name">{{ run.label }}{% if run.selected %} (selected){% endif %}</span>
+          <div class="lab-track" role="presentation">
+            <div class="lab-fill" style="width: {{ run.bars.recall_at_budget }}%; background: {{ run.color }}"></div>
+          </div>
+          <span class="lab-num">{{ "—" if run.recall_at_budget is none else "%.2f"|format(run.recall_at_budget) }}</span>
+        </div>
+        {% endfor %}
+      </article>
+    </div>
+    <p class="lab-note">{{ report.decision_time.selection.headline }} {{ report.decision_time.selection.versus_rule }}</p>
+
+    <div class="section-head">
+      <div>
+        <h2>Leakage audit <span class="lab-chip">Rejected</span></h2>
+        <p>Same rows, with the column that defines the label left in on purpose.</p>
+      </div>
+    </div>
+    <article class="surface lab-chart">
+      <p class="lab-banner">{{ report.leakage_audit.reason }}</p>
+      <h3>ROC-AUC</h3>
+      {% for run in report.leakage_audit.runs %}
+      <div class="lab-row">
+        <span class="lab-name">{{ run.label }}</span>
+        <div class="lab-track" role="presentation">
+          <div class="lab-fill" style="width: {{ run.bars.roc_auc }}%; background: {{ run.color }}"></div>
+        </div>
+        <span class="lab-num">{{ "—" if run.roc_auc is none else "%.2f"|format(run.roc_auc) }}</span>
+      </div>
+      {% endfor %}
+    </article>
+
+    <div class="section-head">
+      <div>
+        <h2>Metrics on the later window</h2>
+        <p>
+          Accuracy, precision, recall, and F1 use a 0.50 cutoff.
+          {% if report.positive_rate_test is not none %}
+          {{ "%.0f"|format(report.positive_rate_test * 100) }}% of that window was late, so accuracy alone flatters a model that rarely flags anyone.
+          {% endif %}
+          ECE is calibration error. Lower is better.
+        </p>
+      </div>
+    </div>
+    <article class="surface lab-table-wrap">
+      <table class="lab-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1</th>
+            <th>ROC-AUC</th>
+            <th>PR-AUC</th>
+            <th>Recall@30%</th>
+            <th>ECE</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for run in report.decision_time.runs %}
+          <tr class="{% if run.selected %}is-selected{% endif %}">
+            <td>{{ run.label }}{% if run.selected %} (selected){% endif %}</td>
+            <td>{{ "—" if run.accuracy is none else "%.3f"|format(run.accuracy) }}</td>
+            <td>{{ "—" if run.precision is none else "%.3f"|format(run.precision) }}</td>
+            <td>{{ "—" if run.recall is none else "%.3f"|format(run.recall) }}</td>
+            <td>{{ "—" if run.f1_score is none else "%.3f"|format(run.f1_score) }}</td>
+            <td>{{ "—" if run.roc_auc is none else "%.3f"|format(run.roc_auc) }}</td>
+            <td>{{ "—" if run.pr_auc is none else "%.3f"|format(run.pr_auc) }}</td>
+            <td>{{ "—" if run.recall_at_budget is none else "%.3f"|format(run.recall_at_budget) }}</td>
+            <td>{{ "—" if run.ece is none else "%.3f"|format(run.ece) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="lab-footnote">
+        Refused features: {{ report.forbidden_features | join(", ") }}.
+        {{ report.factor_example }}
+      </p>
+    </article>
+
+    <div class="section-head">
+      <div>
+        <h2>Production gate</h2>
+        <p>{{ gate.reason }}</p>
+      </div>
+    </div>
+    <article class="surface lab-gate">
+      <p><strong>Policy in force:</strong> {{ gate.policy }}</p>
+      <p>The registered model <code>complydrive_late_renewal</code> carries the <code>research</code> alias only.</p>
+      <p>Sample renewal rows cannot open this gate, including a model that beats the prior-late rule on this file.</p>
+    </article>
+    {% else %}
+    <article class="surface lab-chart">
+      <h3>The lab has not been run on this machine yet.</h3>
+      <p class="lab-caption">python scripts/run_model_lab.py</p>
+    </article>
+    {% endif %}
+  </div>
+</body>
+</html>

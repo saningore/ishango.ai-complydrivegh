@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ComplyDrive" />
+  <title>{{ title }}</title>
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=10" />
+</head>
+<body>
+  <div class="loading-bar" id="loadingBar"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <strong>ComplyDrive</strong>
+          <span id="schoolChip">School</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <label class="school-switch" id="schoolSwitchWrap" hidden>
+          <span>School</span>
+          <select id="schoolSwitch" aria-label="Active school"></select>
+        </label>
+        <span class="user-chip" id="userChip">{{ user_name }}</span>
+        <a class="btn btn-soft btn-sm wide-only" id="linkAdmin" href="/admin" hidden>Admin</a>
+        <button class="btn btn-soft btn-sm wide-only" id="btnInstall" type="button" hidden>Install app</button>
+        <button class="btn btn-soft btn-sm wide-only" id="btnRefresh" type="button">Refresh</button>
+        <a class="btn btn-soft btn-sm wide-only" href="/compliance/export/documents.csv">Export</a>
+        <button class="btn btn-soft btn-sm" id="btnLogout" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="banner warn" id="offlineBanner" hidden>
+      <div>
+        <strong>Showing the copy saved on this phone</strong>
+        <p id="offlineBannerText">Yard checks still queue here and upload when the signal returns.</p>
+      </div>
+    </div>
+
+    <div class="banner" id="opsBanner" hidden>
+      <div>
+        <strong id="opsTitle">Morning run</strong>
+        <p id="opsDetail"></p>
+      </div>
+    </div>
+
+    <div class="banner warn" id="passwordBanner" hidden>
+      <div>
+        <strong>Change the default admin password</strong>
+        <p>Your account still uses the seeded password. Update it before sharing this environment.</p>
+      </div>
+      <button class="btn btn-soft" id="btnOpenPassword" type="button">Change password</button>
+    </div>
+
+    <section class="hero" aria-label="School overview">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Morning yard</p>
+          <h1>Which cars may leave this morning?</h1>
+          <p id="heroSub">
+            Hold an illegal car or instructor in the yard. The morning update goes by email, WhatsApp, and SMS for anything already expired.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" data-nav="overdue" type="button">Fix overdue now</button>
+            <button class="btn btn-ghost" data-nav="assistant" type="button">Ask the assistant</button>
+          </div>
+        </div>
+        <div class="score-orb" aria-live="polite">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+            <circle class="ring-fg" id="scoreRing" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <div class="score-meta">
+            <div class="value" id="scoreValue">—</div>
+            <span class="label">Score</span>
+            <span class="band" id="scoreBand">loading</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-row" aria-label="Status summary">
+      <article class="stat overdue">
+        <div class="k">Overdue</div>
+        <div class="v" id="statOverdue">0</div>
+      </article>
+      <article class="stat due">
+        <div class="k">Due soon</div>
+        <div class="v" id="statDue">0</div>
+      </article>
+      <article class="stat ok">
+        <div class="k">OK</div>
+        <div class="v" id="statOk">0</div>
+      </article>
+    </section>
+
+    <nav class="nav-pills" aria-label="Primary">
+      <button class="nav-pill active" data-nav="overview" type="button">Yard</button>
+      <button class="nav-pill" data-nav="classes" type="button">Classes</button>
+      <button class="nav-pill" data-nav="notices" type="button">Notices</button>
+      <button class="nav-pill" data-nav="reports" type="button">Reports</button>
+      <button class="nav-pill" data-nav="overdue" type="button">Overdue</button>
+      <button class="nav-pill" data-nav="calendar" type="button">Calendar</button>
+      <button class="nav-pill" data-nav="drivers" data-module="drivers" type="button">Drivers</button>
+      <button class="nav-pill" data-nav="vehicles" data-module="vehicles" type="button">Vehicles</button>
+      <button class="nav-pill" data-nav="renew" data-module="renewals" type="button">Renew</button>
+      <button class="nav-pill" data-nav="team" data-module="team" type="button">Team</button>
+      <button class="nav-pill" data-nav="assistant" data-module="assistant" type="button">Assistant</button>
+      <button class="nav-pill" data-nav="digest" type="button">Digest</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="view-overview">
+        <div class="section-head">
+          <div>
+            <h2>Yard gate</h2>
+            <p id="recommendText">Cars and instructors that may work today.</p>
+          </div>
+          <div class="section-actions">
+            <a class="btn btn-soft" href="/gate">Gate phone</a>
+            <a class="btn btn-soft" href="/schools">Find a school</a>
+            <a class="btn btn-soft" href="/practice">Practice</a>
+            <button class="btn btn-soft" id="btnOpenImport" data-module="drivers" type="button">Import spreadsheet</button>
+            <button class="btn btn-primary" id="btnPilotReminders" data-module="reminders" type="button">Email, WhatsApp, SMS</button>
+          </div>
+        </div>
+        <div class="surface">
+          <ul class="list" id="yardList"></ul>
+        </div>
+        <div class="surface">
+          <h3>Assign a lesson</h3>
+          <form class="form-grid" id="lessonForm">
+            <div class="field"><label for="lessonVehicle">Car</label><select id="lessonVehicle"></select></div>
+            <div class="field"><label for="lessonDriver">Instructor</label><select id="lessonDriver"></select></div>
+            <div class="field"><label for="lessonStudent">Student</label><input id="lessonStudent" type="text" placeholder="Student name" /></div>
+          </form>
+          <div class="form-actions"><button class="btn btn-primary" id="btnAssignLesson" type="button">Put this lesson on the board</button></div>
+        </div>
+        <div class="surface">
+          <ul class="list" id="messageList"></ul>
+        </div>
+        <div class="surface">
+          <h3>Clear a hold with the new document</h3>
+          <form class="form-grid" id="evidenceForm">
+            <div class="field"><label for="evidenceEntity">Car or instructor id</label><input id="evidenceEntity" placeholder="veh001 or drv001" /></div>
+            <div class="field"><label for="evidenceType">Document</label>
+              <select id="evidenceType">
+                <option value="ROADWORTHY">Roadworthy</option>
+                <option value="INSURANCE">Insurance</option>
+                <option value="LICENCE">Licence</option>
+              </select>
+            </div>
+            <div class="field"><label for="evidenceExpiry">New expiry</label><input id="evidenceExpiry" type="date" /></div>
+            <div class="field"><label for="evidencePhoto">Photo</label><input id="evidencePhoto" type="file" accept="image/*,.pdf" /></div>
+          </form>
+          <div class="form-actions"><button class="btn btn-primary" id="btnEvidence" type="button">Save and update the expiry</button></div>
+        </div>
+        <div class="surface">
+          <h3>Week note</h3>
+          <pre id="weeklyNote">The week note loads with the yard.</pre>
+          <div class="form-actions"><button class="btn btn-primary" id="btnSendWeek" type="button">Email this note</button></div>
+        </div>
+        <div class="surface">
+          <h3>Be found</h3>
+          <form class="form-grid">
+            <div class="field"><label for="offerTown">Town</label><input id="offerTown" placeholder="Accra" /></div>
+            <div class="field"><label for="offerWhatsapp">WhatsApp</label><input id="offerWhatsapp" placeholder="23320..." /></div>
+            <div class="field"><label for="offerMomo">MoMo number</label><input id="offerMomo" placeholder="23320..." /></div>
+          </form>
+          <label><input id="offerListed" type="checkbox" /> List this school on the public page</label>
+          <div class="form-actions"><button class="btn btn-primary" id="btnOffer" type="button">Save offer</button></div>
+          <form class="form-grid">
+            <div class="field"><label for="birthDriver">Instructor id</label><input id="birthDriver" placeholder="drv002" /></div>
+            <div class="field"><label for="birthDate">Birthday</label><input id="birthDate" type="date" /></div>
+          </form>
+          <div class="form-actions"><button class="btn btn-soft" id="btnBirthday" type="button">Save birthday</button></div>
+        </div>
+        <p class="pilot-tip" id="migrationTip"></p>
+        <div class="surface">
+          <ul class="list" id="pilotActions"></ul>
+        </div>
+        <div class="section-head">
+          <div>
+            <h2>What needs attention</h2>
+            <p>Overdue first, then due this week.</p>
+          </div>
+          <button class="btn btn-soft" data-nav="renew" data-module="renewals" type="button">Record a renewal</button>
+        </div>
+        <div class="surface">
+          <ul class="list" id="priorityList"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-calendar">
+        <div class="section-head">
+          <div>
+            <h2>Expiry calendar</h2>
+            <p>Next 90 days of licences, roadworthy, and insurance — sorted by urgency.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <ul class="list" id="calendarList"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-classes">
+        <div class="section-head">
+          <div>
+            <h2>Renewal class</h2>
+            <p>Record attendance for the programme a certified school runs. The record is the school's, not a DVLA licence.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <form class="form-grid">
+            <div class="field"><label for="classTitle">Programme</label><input id="classTitle" value="Licence renewal programme" /></div>
+            <div class="field"><label for="classDate">Date</label><input id="classDate" type="date" /></div>
+            <div class="field"><label for="classFee">Class fee (GH¢)</label><input id="classFee" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="classCapacity">Seats</label><input id="classCapacity" type="number" min="1" value="20" /></div>
+          </form>
+          <div class="form-actions"><button class="btn btn-primary" id="btnCreateClass" type="button">Create class</button></div>
+        </div>
+        <div class="surface">
+          <form class="form-grid">
+            <div class="field"><label for="bookClass">Class</label><select id="bookClass"></select></div>
+            <div class="field"><label for="bookName">Driver name</label><input id="bookName" type="text" /></div>
+            <div class="field"><label for="bookPhone">Phone</label><input id="bookPhone" type="text" /></div>
+            <div class="field"><label for="bookEmail">Email</label><input id="bookEmail" type="email" /></div>
+            <div class="field"><label for="bookMomo">MoMo reference</label><input id="bookMomo" type="text" placeholder="Transaction id" /></div>
+          </form>
+          <div class="form-actions"><button class="btn btn-primary" id="btnBookSeat" type="button">Book seat</button></div>
+        </div>
+        <div class="surface"><ul class="list" id="classList"></ul></div>
+      </section>
+
+      <section class="view" id="view-notices">
+        <div class="section-head">
+          <div>
+            <h2>Police notice</h2>
+            <p>Paste a Traffitech SMS. The car stays in the yard until you clear the notice. Pay within 14 days. After that the fine grows by 1% a day.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <div class="field"><label for="noticeText">Notice text</label><textarea id="noticeText" rows="5" placeholder="Paste the SMS, including the plate GR-1234-20 and the date"></textarea></div>
+          <div class="form-actions"><button class="btn btn-primary" id="btnSaveNotice" type="button">Hold this car</button></div>
+        </div>
+        <div class="surface"><ul class="list" id="noticeList"></ul></div>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="section-head">
+          <div>
+            <h2>Driver offences</h2>
+            <p>Every Traffitech or roadside offence stays on the driver. Repeat offences open a refresher the company can schedule or mark done.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <form class="form-grid">
+            <div class="field"><label for="offenceDriver">Driver</label><select id="offenceDriver"></select></div>
+            <div class="field"><label for="offenceKind">Offence</label>
+              <select id="offenceKind">
+                <option value="speeding">Speeding</option>
+                <option value="red_light">Red light</option>
+                <option value="seatbelt">Seatbelt</option>
+                <option value="phone">Phone</option>
+                <option value="overtaking">Overtaking</option>
+                <option value="expired_licence">Expired licence</option>
+                <option value="expired_roadworthy">Expired roadworthy</option>
+                <option value="uninsured">Uninsured</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field"><label for="offenceDate">Date</label><input id="offenceDate" type="date" /></div>
+            <div class="field"><label for="offenceTicket">Ticket number</label><input id="offenceTicket" type="text" /></div>
+            <div class="field"><label for="offenceAmount">Amount on the notice</label><input id="offenceAmount" type="text" placeholder="As printed" /></div>
+          </form>
+          <div class="field"><label for="offenceText">Notice text</label><textarea id="offenceText" rows="3" placeholder="Paste the GPS-MTTD SMS"></textarea></div>
+          <div class="form-actions"><button class="btn btn-primary" id="btnSaveOffence" type="button">Add to this driver</button></div>
+          <p id="outboxStatus" class="pilot-tip"></p>
+        </div>
+        <div class="surface"><pre id="companyReport">No offences recorded yet.</pre></div>
+        <div class="surface"><ul class="list" id="offenceList"></ul></div>
+      </section>
+
+      <section class="view" id="view-overdue">
+        <div class="section-head">
+          <div>
+            <h2>Overdue documents</h2>
+            <p>Clear these first to lift your compliance score.</p>
+          </div>
+          <button class="btn btn-primary" id="btnPlanReminders" data-module="reminders" type="button">Email, WhatsApp, SMS</button>
+        </div>
+        <div class="surface">
+          <ul class="list" id="overdueList"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-drivers">
+        <div class="section-head">
+          <div>
+            <h2>Drivers</h2>
+            <p>Add instructors, track licence status, or import from Excel.</p>
+          </div>
+          <div class="section-actions">
+            <button class="btn btn-soft" id="btnOpenImportDrivers" data-module="drivers" type="button">Import spreadsheet</button>
+            <button class="btn btn-primary" id="btnAddDriver" data-module="drivers" type="button">Add driver</button>
+          </div>
+        </div>
+        <div class="surface toolbar-surface">
+          <input class="search-input" id="driverSearch" type="search" placeholder="Search drivers…" />
+        </div>
+        <div class="surface">
+          <ul class="list" id="fleetDriverList"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-vehicles">
+        <div class="section-head">
+          <div>
+            <h2>Vehicles</h2>
+            <p>Fleet plates, roadworthy and insurance expiry.</p>
+          </div>
+          <div class="section-actions">
+            <button class="btn btn-soft" data-nav="drivers" id="btnImportFromVehicles" data-module="vehicles" type="button">Import Excel</button>
+            <button class="btn btn-primary" id="btnAddVehicle" data-module="vehicles" type="button">Add vehicle</button>
+          </div>
+        </div>
+        <div class="surface toolbar-surface">
+          <input class="search-input" id="vehicleSearch" type="search" placeholder="Search vehicles…" />
+        </div>
+        <div class="surface">
+          <ul class="list" id="fleetVehicleList"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-renew">
+        <div class="section-head">
+          <div>
+            <h2>Record renewal</h2>
+            <p>Log a completed renewal and update the live expiry date.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <form class="form-grid" id="renewForm">
+            <div class="field">
+              <label for="renewEntityType">Entity</label>
+              <select id="renewEntityType">
+                <option value="driver">Driver</option>
+                <option value="vehicle">Vehicle</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="renewEntityId">ID</label>
+              <select id="renewEntityId"></select>
+            </div>
+            <div class="field">
+              <label for="renewDocType">Document</label>
+              <select id="renewDocType">
+                <option value="LICENCE">Licence</option>
+                <option value="ROADWORTHY">Roadworthy</option>
+                <option value="INSURANCE">Insurance</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="renewExpiry">New expiry</label>
+              <input type="date" id="renewExpiry" required />
+            </div>
+          </form>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="btnRenew" type="button">Save renewal</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-team">
+        <div class="section-head">
+          <div>
+            <h2>Team</h2>
+            <p>Invite staff and assign module access for this school.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <form class="form-grid" id="inviteStaffForm">
+            <div class="field">
+              <label for="staffEmail">Email</label>
+              <input id="staffEmail" type="email" placeholder="staff@school.com" />
+            </div>
+            <div class="field">
+              <label for="staffRole">Role</label>
+              <select id="staffRole">
+                <option value="staff">Staff</option>
+                <option value="org_admin">Org admin</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Modules</label>
+              <div class="module-grid" id="staffModules"></div>
+            </div>
+          </form>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="btnInviteStaff" type="button">Create invite</button>
+          </div>
+          <p class="invite-result" id="staffInviteResult" hidden></p>
+        </div>
+        <div class="section-head">
+          <div><h2>Members</h2><p>People with access to this school.</p></div>
+        </div>
+        <div class="surface"><ul class="list" id="teamList"></ul></div>
+        <div class="section-head">
+          <div><h2>Invites</h2><p>Pending and accepted invitations.</p></div>
+        </div>
+        <div class="surface"><ul class="list" id="inviteList"></ul></div>
+      </section>
+
+      <section class="view" id="view-assistant">
+        <div class="section-head">
+          <div>
+            <h2>Compliance assistant</h2>
+            <p>Official fees, laws, and steps are quoted from a reviewed live page on an allowlisted government or regulator site, or the assistant refuses.</p>
+          </div>
+          <button class="btn btn-soft" id="btnIngestSources" type="button">Fetch official sources</button>
+        </div>
+        <div class="surface trust-note" id="knowledgeTrust">Checking which sources can be cited…</div>
+        <div class="surface" id="pendingSources"></div>
+        <div class="surface">
+          <div class="chips" id="askChips">
+            <button class="chip" type="button" data-q="What is overdue?">What is overdue?</button>
+            <button class="chip" type="button" data-q="How do I renew a DVLA licence?">DVLA licence steps</button>
+            <button class="chip" type="button" data-q="Sample insurance options">Insurance options</button>
+            <button class="chip" type="button" data-q="Tell me about NRSA road safety">NRSA safety</button>
+          </div>
+          <div class="chat" id="chatLog"></div>
+          <div class="composer">
+            <input id="askInput" type="text" placeholder="Ask about overdue items, fees, or procedures…" />
+            <button class="btn btn-primary" id="btnAsk" type="button">Ask</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-digest">
+        <div class="section-head">
+          <div>
+            <h2>Weekly digest</h2>
+            <p>Your action plan for the next seven days.</p>
+          </div>
+        </div>
+        <div class="surface">
+          <ul class="list" id="digestList"></ul>
+        </div>
+      </section>
+    </main>
+
+    <p class="disclaimer" id="disclaimerText"></p>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile">
+    <button data-nav="overview" class="active" type="button">Home</button>
+    <button data-nav="overdue" type="button">Overdue</button>
+    <button data-nav="drivers" data-module="drivers" type="button">Drivers</button>
+    <button data-nav="vehicles" data-module="vehicles" type="button">Fleet</button>
+    <button data-nav="assistant" data-module="assistant" type="button">Ask</button>
+  </nav>
+
+  <!-- Drawers -->
+  <aside class="drawer" id="driverDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="driverDrawerTitle">Add driver</h2>
+        <button class="btn btn-soft" type="button" data-close-drawer>Close</button>
+      </div>
+      <form class="form-grid">
+        <div class="field"><label for="drvId">Driver ID</label><input id="drvId" required placeholder="drv010" /></div>
+        <div class="field"><label for="drvClass">Licence class</label><input id="drvClass" value="B" /></div>
+        <div class="field full"><label for="drvName">Full name</label><input id="drvName" required /></div>
+        <div class="field"><label for="drvPhone">Phone</label><input id="drvPhone" required /></div>
+        <div class="field"><label for="drvExpiry">Licence expiry</label><input id="drvExpiry" type="date" required /></div>
+      </form>
+      <div class="form-actions"><button class="btn btn-primary" id="btnSaveDriver" type="button">Save driver</button></div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="vehicleDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="vehicleDrawerTitle">Add vehicle</h2>
+        <button class="btn btn-soft" type="button" data-close-drawer>Close</button>
+      </div>
+      <form class="form-grid">
+        <div class="field"><label for="vehId">Vehicle ID</label><input id="vehId" required placeholder="veh010" /></div>
+        <div class="field"><label for="vehType">Type</label><input id="vehType" value="Sedan" /></div>
+        <div class="field full"><label for="vehPlate">Plate number</label><input id="vehPlate" required /></div>
+        <div class="field"><label for="vehRw">Roadworthy expiry</label><input id="vehRw" type="date" required /></div>
+        <div class="field"><label for="vehIns">Insurance expiry</label><input id="vehIns" type="date" required /></div>
+      </form>
+      <div class="form-actions"><button class="btn btn-primary" id="btnSaveVehicle" type="button">Save vehicle</button></div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="passwordDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2>Change password</h2>
+        <button class="btn btn-soft" type="button" data-close-drawer>Close</button>
+      </div>
+      <form class="form-grid">
+        <div class="field full"><label for="curPass">Current password</label><input id="curPass" type="password" autocomplete="current-password" /></div>
+        <div class="field full"><label for="newPass">New password</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" /></div>
+      </form>
+      <div class="form-actions"><button class="btn btn-primary" id="btnSavePassword" type="button">Update password</button></div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="importDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel drawer-wide">
+      <div class="drawer-head">
+        <h2>Import Excel</h2>
+        <button class="btn btn-soft" type="button" data-close-drawer>Close</button>
+      </div>
+      <p class="drawer-lead">Migrating from paper or Excel? Download a template, fill your school’s licences and vehicle documents, preview errors, then confirm.</p>
+      <div class="form-actions">
+        <button class="btn btn-soft" id="btnDownloadTemplate" type="button">Excel template</button>
+        <button class="btn btn-soft" id="btnDownloadCsvZip" type="button">CSV templates (.zip)</button>
+      </div>
+      <div class="dropzone">
+        <input id="importFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <p>Drop or choose an .xlsx workbook</p>
+      </div>
+      <div id="importPreview"></div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="btnCommitImport" type="button" disabled>Confirm import</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/js/offline.js"></script>
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/fleet.js"></script>
+  <script src="/static/js/app.js?v=4"></script>
+</body>
+</html>
